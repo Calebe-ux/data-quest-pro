@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Quest Pro</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e40af);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+padding:20px;
+}
+
+#menu,#game{
+width:100%;
+max-width:900px;
+background:#111827;
+padding:30px;
+border-radius:20px;
+box-shadow:0 0 30px rgba(0,0,0,.5);
+}
+
+.hidden{
+display:none;
+}
+
+h1{
+font-size:3rem;
+text-align:center;
+margin-bottom:10px;
+}
+
+p{
+text-align:center;
+margin-bottom:20px;
+}
+
+button{
+padding:15px 30px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-size:18px;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.startBtn{
+display:block;
+margin:auto;
+background:#22c55e;
+color:white;
+}
+
+.stats{
+display:flex;
+justify-content:space-around;
+margin-top:30px;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.statBox{
+background:#1f2937;
+padding:15px;
+border-radius:10px;
+min-width:120px;
+text-align:center;
+}
+
+.progress{
+width:100%;
+height:20px;
+background:#333;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+
+#progressBar{
+width:0%;
+height:100%;
+background:#22c55e;
+transition:.5s;
+}
+
+.answerBtn{
+width:100%;
+margin-top:15px;
+background:#2563eb;
+color:white;
+}
+
+.answerBtn:hover{
+background:#1d4ed8;
+}
+
+#question{
+margin-top:20px;
+text-align:center;
+}
+
+#faseTitulo{
+text-align:center;
+}
+
+.badge{
+font-size:25px;
+text-align:center;
+margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+
+<h1>🚀 DATA QUEST PRO</h1>
+
+<p>
+Desafio de Ciência de Dados e Desenvolvimento de Sistemas
+</p>
+
+<button class="startBtn" onclick="startGame()">
+▶ Iniciar Jogo
+</button>
+
+<div class="stats">
+
+<div class="statBox">
+<h3>Nível</h3>
+<span id="level">1</span>
+</div>
+
+<div class="statBox">
+<h3>XP</h3>
+<span id="xp">0</span>
+</div>
+
+<div class="statBox">
+<h3>Pontos</h3>
+<span id="score">0</span>
+</div>
+
+</div>
+
+<div class="badge" id="badge">
+🥉 Iniciante
+</div>
+
+</div>
+
+<div id="game" class="hidden">
+
+<h2 id="faseTitulo">
+Fase 1
+</h2>
+
+<div class="progress">
+<div id="progressBar"></div>
+</div>
+
+<h3 id="question"></h3>
+
+<div id="answers"></div>
+
+</div>
+
+<script>
+
+let score = 0;
+let xp = 0;
+let level = 1;
+let current = 0;
+
+const fases = [
+
+{
+question:"Qual etapa vem após a coleta de dados?",
+answers:[
+"Introdução",
+"Limpeza dos Dados",
+"Conclusão",
+"Deploy"
+],
+correct:1
+},
+
+{
+question:"HTML é usado para?",
+answers:[
+"Estruturar páginas",
+"Criar banco de dados",
+"Editar vídeos",
+"Programar robôs"
+],
+correct:0
+},
+
+{
+question:"CSS serve para?",
+answers:[
+"Estilizar páginas",
+"Criar hardware",
+"Montar servidores",
+"Compactar arquivos"
+],
+correct:0
+},
+
+{
+question:"JavaScript é usado para?",
+answers:[
+"Interatividade",
+"Pintura digital",
+"Banco físico",
+"Instalar drivers"
+],
+correct:0
+},
+
+{
+question:"O que é um banco de dados?",
+answers:[
+"Armazenamento de informações",
+"Monitor",
+"Mouse",
+"Editor de imagem"
+],
+correct:0
+}
+
+];
+
+function startGame(){
+
+document.getElementById("menu")
+.classList.add("hidden");
+
+document.getElementById("game")
+.classList.remove("hidden");
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+const fase = fases[current];
+
+document.getElementById("faseTitulo")
+.innerText = "Fase " + (current + 1);
+
+document.getElementById("question")
+.innerText = fase.question;
+
+const answers =
+document.getElementById("answers");
+
+answers.innerHTML = "";
+
+fase.answers.forEach((resp,index)=>{
+
+const btn =
+document.createElement("button");
+
+btn.className = "answerBtn";
+btn.innerText = resp;
+
+btn.onclick = ()=>check(index);
+
+answers.appendChild(btn);
+
+});
+
+updateProgress();
+
+}
+
+function check(answer){
+
+if(answer === fases[current].correct){
+
+score += 100;
+xp += 50;
+
+if(xp >= 200){
+
+level++;
+xp = 0;
+
+}
+
+updateBadge();
+
+}
+
+document.getElementById("score")
+.innerText = score;
+
+document.getElementById("xp")
+.innerText = xp;
+
+document.getElementById("level")
+.innerText = level;
+
+current++;
+
+if(current >= fases.length){
+
+setTimeout(()=>{
+
+alert(
+"🏆 PARABÉNS!\n\nPontuação: "
++ score +
+"\nNível: " +
+level
+);
+
+location.reload();
+
+},300);
+
+return;
+
+}
+
+loadQuestion();
+
+}
+
+function updateProgress(){
+
+const porcentagem =
+(current / fases.length) * 100;
+
+document.getElementById("progressBar")
+.style.width =
+porcentagem + "%";
+
+}
+
+function updateBadge(){
+
+let badge = "🥉 Iniciante";
+
+if(level >= 2)
+badge = "🥈 Analista";
+
+if(level >= 3)
+badge = "🥇 Cientista de Dados";
+
+document.getElementById("badge")
+.innerText = badge;
+
+}
+
+</script>
+
+</body>
+</html>
